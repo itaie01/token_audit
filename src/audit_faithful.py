@@ -112,6 +112,7 @@ def constrained_sampling(model, tokenizer, input_ids, reference_text, token_strs
     prev_R = 0.0
     unbiased_est = 0.0
     for m in range(1, M + 1):
+        # TODO: fix with 2* M
         n_m = 2 * 2 ** m
         samples_m = all_samples[:n_m]
 
@@ -144,7 +145,7 @@ def main(prompts, model_name="meta-llama/Llama-3.2-1B-Instruct", temperature=1.0
     torch.manual_seed(seed)
     np.random.seed(seed)
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModelForCausalLM.from_pretrained(
@@ -251,6 +252,8 @@ if __name__ == "__main__":
         model_str = "mistralai/Ministral-8B-Instruct-2410"
     else:
         model_str = "meta-llama/Llama-3.2-1B-Instruct"
+
+
 
     temperature = args.temperature
     poisson_param = args.poisson
